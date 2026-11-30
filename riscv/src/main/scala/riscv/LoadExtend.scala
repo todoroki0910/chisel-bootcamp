@@ -17,5 +17,14 @@ class LoadExtend extends Module {
     val value  = Output(UInt(32.W))
   })
 
-  io.value := ??? // Exercise: shift the bytes down, then extend them as funct3 says
+  val shifted  = io.rdata >> (io.offset ## 0.U(3.W)) // offset * 8
+  val unsigned = io.funct3(2)
+  val byte     = shifted(7, 0)
+  val half     = shifted(15, 0)
+  io.value := MuxLookup(io.funct3(1, 0), shifted)(
+    Seq(
+      0.U -> Cat(Fill(24, byte(7) && !unsigned), byte),
+      1.U -> Cat(Fill(16, half(15) && !unsigned), half)
+    )
+  )
 }

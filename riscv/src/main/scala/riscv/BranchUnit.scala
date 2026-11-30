@@ -15,5 +15,13 @@ class BranchUnit extends Module {
     val taken  = Output(Bool())
   })
 
-  io.taken := ??? // Exercise: compare a and b as funct3 says
+  // funct3 bit 0 negates the condition: bne, bge and bgeu are the opposites of beq, blt and bltu
+  val condition = MuxLookup(io.funct3(2, 1), false.B)(
+    Seq(
+      0.U -> (io.a === io.b),
+      2.U -> (io.a.asSInt < io.b.asSInt),
+      3.U -> (io.a < io.b)
+    )
+  )
+  io.taken := condition =/= io.funct3(0)
 }

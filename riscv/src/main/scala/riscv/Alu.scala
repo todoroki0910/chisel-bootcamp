@@ -14,5 +14,19 @@ class Alu(width: Int = 32) extends Module {
     val out = Output(UInt(width.W))
   })
 
-  io.out := ??? // Exercise: compute `a op b` for every AluOp
+  val shamt = io.b(log2Ceil(width) - 1, 0)
+  io.out := MuxLookup(io.op, 0.U)(
+    Seq(
+      AluOp.Add  -> (io.a + io.b),
+      AluOp.Sub  -> (io.a - io.b),
+      AluOp.Sll  -> (io.a << shamt)(width - 1, 0),
+      AluOp.Slt  -> (io.a.asSInt < io.b.asSInt),
+      AluOp.Sltu -> (io.a < io.b),
+      AluOp.Xor  -> (io.a ^ io.b),
+      AluOp.Srl  -> (io.a >> shamt),
+      AluOp.Sra  -> (io.a.asSInt >> shamt).asUInt,
+      AluOp.Or   -> (io.a | io.b),
+      AluOp.And  -> (io.a & io.b)
+    )
+  )
 }
