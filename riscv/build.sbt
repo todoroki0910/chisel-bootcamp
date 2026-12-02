@@ -12,3 +12,5 @@ addCompilerPlugin("org.chipsalliance" % "chisel-plugin" % chiselVersion cross Cr
 scalacOptions ++= Seq("-deprecation", "-feature", "-language:reflectiveCalls")
 // ChiselSim tests build Verilator models; run them one at a time
 Test / parallelExecution := false
+// ignore JupyterLab's autosave copies (.ipynb_checkpoints/*-checkpoint.scala)
+Compile / unmanagedSources / excludeFilter := HiddenFileFilter || "*-checkpoint.scala"

@@ -22,12 +22,12 @@ class UartTx(divider: Int) extends Module {
   io.txd  := Mux(io.busy, frame(0), true.B)
 
   when(!io.busy && io.send.valid) {
-    frame := ??? // Exercise: the stop bit, the data, and the start bit (sent first)
+    frame := Cat(true.B, io.send.bits, false.B) // stop 1, data, start 0 (bit 0 goes first)
     left  := 10.U
     count := (divider - 1).U
   }.elsewhen(io.busy) {
     when(count === 0.U) {
-      frame := ??? // Exercise: the next bit to bit 0
+      frame := Cat(true.B, frame(9, 1))           // drop bit 0, keep the line high
       left  := left - 1.U
       count := (divider - 1).U
     }.otherwise(count := count - 1.U)

@@ -22,5 +22,9 @@ class Forward extends Module {
     val value    = Output(UInt(32.W))
   })
 
-  io.value := ??? // Exercise
+  val fromExMem = io.exMem.valid && io.exMem.bits.rd =/= 0.U && io.exMem.bits.rd === io.rs
+  val fromMemWb = io.memWb.valid && io.memWb.bits.rd =/= 0.U && io.memWb.bits.rd === io.rs
+  io.value := io.regValue                                   // default: register file
+  when(fromMemWb) { io.value := io.memWb.bits.value }       // two ahead
+  when(fromExMem) { io.value := io.exMem.bits.value }       // one ahead: written last, so it wins
 }

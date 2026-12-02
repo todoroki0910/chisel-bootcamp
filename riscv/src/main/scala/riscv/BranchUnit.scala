@@ -15,5 +15,18 @@ class BranchUnit extends Module {
     val taken  = Output(Bool())
   })
 
-  io.taken := ??? // Exercise: compare a and b as funct3 says
+  val eq  = io.a === io.b              // beq / bne
+  val lt  = io.a.asSInt < io.b.asSInt  // blt / bge  (signed)
+  val ltu = io.a < io.b                // bltu / bgeu (unsigned)
+
+  val t = WireDefault(false.B)
+  switch(io.funct3) {
+    is(0.U) { t := eq   } // beq
+    is(1.U) { t := !eq  } // bne
+    is(4.U) { t := lt   } // blt
+    is(5.U) { t := !lt  } // bge
+    is(6.U) { t := ltu  } // bltu
+    is(7.U) { t := !ltu } // bgeu
+  }
+  io.taken := t
 }
